@@ -1,0 +1,34 @@
+name: star_oasis_kids
+description: "واحة النجوم • Star Oasis - تطبيق تعلم اللغة الإنجليزية للأطفال - تصميم وتطوير Akram Hindi (أبو مياس)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_tts: ^4.0.2
+  audioplayers: ^6.0.0
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/audio/
+    - assets/images/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  web:
+    enable: true
+  image_path: "assets/images/app_icon.png"
+  adaptive_icon_background: "#E0F7FA"
+  adaptive_icon_foreground: "assets/images/app_icon.png"
