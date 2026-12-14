@@ -1,0 +1,63 @@
+name: Build Star Oasis Kids App (Akram Hindi - Abu Mayas)[span_3](start_span)[span_3](end_span)
+
+on:
+  push:
+    branches: [ main ][span_4](start_span)[span_4](end_span)
+  workflow_dispatch:[span_5](start_span)[span_5](end_span)
+
+jobs:
+  build:
+    runs-on: ubuntu-latest[span_6](start_span)[span_6](end_span)
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4[span_7](start_span)[span_7](end_span)
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2[span_8](start_span)[span_8](end_span)
+        with:
+          flutter-version: '3.24.0[span_9](start_span)'[span_9](end_span)
+          channel: 'stable[span_10](start_span)'[span_10](end_span)
+
+      - name: Install Dependencies
+        run: flutter pub get[span_11](start_span)[span_11](end_span)
+
+      - name: Generate App Launcher Icons
+        if: hashFiles('assets/images/app_icon.png') != '[span_12](start_span)'[span_12](end_span)
+        run: dart run flutter_launcher_icons[span_13](start_span)[span_13](end_span)
+
+      - name: Decode Release Keystore (if Configured)
+        if: env.KEYSTORE_BASE64 != '[span_14](start_span)'[span_14](end_span)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}[span_15](start_span)[span_15](end_span)
+        run: |
+          mkdir -p android/app
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks[span_16](start_span)[span_16](end_span)
+
+      - name: Build Signed Android APK
+        env:
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}[span_17](start_span)[span_17](end_span)
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}[span_18](start_span)[span_18](end_span)
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}[span_19](start_span)[span_19](end_span)
+          KEYSTORE_PATH: upload-keystore.jks[span_20](start_span)[span_20](end_span)
+        run: flutter build apk --release[span_21](start_span)[span_21](end_span)
+
+      - name: Build Signed Android App Bundle (AAB)
+        env:
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}[span_22](start_span)[span_22](end_span)
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}[span_23](start_span)[span_23](end_span)
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}[span_24](start_span)[span_24](end_span)
+          KEYSTORE_PATH: upload-keystore.jks[span_25](start_span)[span_25](end_span)
+        run: flutter build appbundle --release[span_26](start_span)[span_26](end_span)
+
+      - name: Build Web Release
+        run: flutter build web --release[span_27](start_span)[span_27](end_span)
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4[span_28](start_span)[span_28](end_span)
+        with:
+          name: Star-Oasis-Akram-Hindi-AbuMayas[span_29](start_span)[span_29](end_span)
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk[span_30](start_span)[span_30](end_span)
+            build/app/outputs/bundle/release/app-release.aab[span_31](start_span)[span_31](end_span)
+            
